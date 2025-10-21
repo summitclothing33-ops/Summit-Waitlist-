@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Summit Waitlist</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&display=swap" rel="stylesheet">
+<style>
+body {
+  margin: 0;
+  background-color: #000;
+  color: #fff;
+  font-family: 'Cinzel', serif;
+  text-align: center;
+}
+
+/* --- Waitlist Wrapper --- */
+.summit-waitlist-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  min-height: 100vh;
+}
+
+.logo-wrapper {
+  margin-bottom: 30px;
+}
+
+.rotating-logo {
+  width: 100%;
+  max-width: 160px;
+  animation: spin3D 6s linear infinite;
+  filter: brightness(0) invert(1);
+}
+
+@keyframes spin3D {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(360deg); }
+}
+
+/* --- Main Buttons --- */
+.main-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 4px; /* tighter spacing */
+  align-items: center;
+}
+
+.waitlist-button {
+  background: #fff;
+  color: #000;
+  border: none;
+  border-radius: 0;
+  padding: 22px 100px; /* taller and wider */
+  font-size: 1rem; /* slightly smaller text */
+  font-weight: bold;
+  cursor: pointer;
+  width: 100%;
+  max-width: 340px;
+  transition: background 0.3s ease;
+  text-align: center;
+}
+
+.waitlist-button:hover {
+  background-color: #e5e5e5;
+}
+
+/* --- Waitlist Form --- */
+.waitlist-form {
+  display: none;
+  flex-direction: column;
+  gap: 15px;
+  align-items: center;
+  width: 100%;
+  max-width: 400px;
+  margin-top: 20px;
+}
+
+.form-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  max-width: 320px;
+  position: relative;
+}
+
+.form-header input,
+.waitlist-form input[type="email"] {
+  width: 100%;
+  max-width: 320px;
+  padding: 16px;       /* same padding for both inputs */
+  font-size: 1rem;     /* same font size */
+  background: #000;
+  color: #fff;
+  border: 1px solid #444;
+  box-sizing: border-box;
+}
+
+.waitlist-form input::placeholder {
+  color: #888;
+}
+
+.close-button {
+  position: absolute;
+  right: -40px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  color: #fff;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.waitlist-form button[type="submit"] {
+  background-color: #000;
+  color: #fff;
+  border: 1px solid #444;
+  padding: 18px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  width: 100%;
+  max-width: 320px;
+  cursor: pointer;
+}
+
+.waitlist-form button[type="submit"]:hover {
+  background-color: #111;
+}
+
+#email-error {
+  color: red;
+  margin-top: 5px;
+}
+
+/* --- Thank You --- */
+.thank-you-container {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  color: #fff;
+  text-align: center;
+}
+
+.thank-you-message {
+  max-width: 600px;
+}
+
+/* --- Drop Overlay --- */
+.drop-date-section {
+  position: fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background-color: #000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.drop-overlay {
+  background-color: rgba(0,0,0,0.6);
+  padding: 30px 20px;
+  border-radius: 12px;
+  color: white;
+  max-width: 800px;
+  width: 90%;
+  margin: 0 auto;
+  font-size: 0.85rem;
+}
+
+.drop-overlay h3 {
+  font-size: 1.7rem;
+  margin-bottom: 12px;
+  font-weight: bold;
+}
+
+.drop-subline {
+  font-size: 1rem;
+  margin-bottom: 25px;
+}
+
+.countdown {
+  display: flex;
+  justify-content: center;
+  gap: 25px;
+}
+
+.countdown div {
+  font-size: 2rem;
+  font-weight: bold;
+}
+
+.countdown span {
+  display: block;
+  font-size: 3rem;
+}
+
+.countdown small {
+  display: block;
+  font-size: 0.85rem;
+  letter-spacing: 1px;
+  margin-top: 5px;
+}
+
+.back-button {
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  margin-bottom: 15px;
+  display: inline-block;
+  text-align: left;
+}
+</style>
+</head>
+<body>
+
+<div class="summit-waitlist-wrapper" id="waitlist-wrapper">
+
+  <div class="logo-wrapper">
+    <img src="https://cdn.shopify.com/s/files/1/0928/4029/6745/files/Screenshot_2025-05-19_100547-removebg-preview.png?v=1747636112" 
+         alt="Summit Logo" 
+         class="rotating-logo"/>
+  </div>
+
+  <div class="main-buttons" id="button-section">
+    <button type="button" class="waitlist-button" onclick="showForm()">Join the Waitlist</button>
+    <button type="button" class="waitlist-button" onclick="showDropOverlay()">Shop the Store</button>
+  </div>
+
+  <!-- Waitlist Form -->
+  <form id="custom-waitlist-form" class="waitlist-form">
+    <div class="form-header">
+      <input type="text" name="name" placeholder="Your Name" required />
+      <button type="button" class="close-button" onclick="hideForm()">×</button>
+    </div>
+    <input type="email" name="email" placeholder="Your Email" required />
+    <button type="submit">Submit</button>
+  </form>
+
+  <!-- Thank You Section -->
+  <div class="thank-you-container" id="thank-you">
+    <div class="thank-you-message">
+      <h2> 🎉 Welcome to the Summit.<br>You’re officially on the list 🎉 </h2>
+      <p>We started Summit for people who chase peaks—both literal and personal. Whether you're climbing mountains or carving your own path, you're now part of a community that lives for the journey.</p>
+      <p>As a thank you for joining early, you'll get exclusive early access to our first drop, along with limited-time discounts only available to waitlist members.</p>
+      <p>Stay tuned—launch is coming soon. Adventure doesn’t wait, and neither should you.</p>
+      <p>You’re officially in. You’ll be the first to access drops, exclusive discounts, and members-only releases. Watch your inbox. The climb starts soon.</p>
+      <p>– Team Summit</p>
+
+      <div style="margin-top: 14px;">
+        <button type="button" class="waitlist-button" onclick="showDropOverlay()">Shop the Store</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Drop Overlay Section -->
+<section class="drop-date-section" id="drop-overlay">
+  <div class="drop-overlay">
+    <button type="button" class="back-button" onclick="goBack()">← Back</button>
+    <h3>The drop date hasn’t been announced yet</h3>
+    <p class="drop-subline">If you haven’t already, join the waitlist for 10% off</p>
+    <div class="countdown">
+      <div><span>00</span><small>DAYS</small></div>
+      <div><span>00</span><small>HOURS</small></div>
+      <div><span>00</span><small>MINUTES</small></div>
+      <div><span>00</span><small>SECONDS</small></div>
+    </div>
+  </div>
+</section>
+
+<script>
+const form = document.getElementById("custom-waitlist-form");
+const submitButton = form.querySelector("button[type='submit']");
+
+function showForm() {
+  document.getElementById("button-section").style.display = "none";
+  form.style.display = "flex";
+}
+
+function hideForm() {
+  form.style.display = "none";
+  document.getElementById("button-section").style.display = "flex";
+}
+
+function showDropOverlay() {
+  document.getElementById("waitlist-wrapper").style.display = "none";
+  document.getElementById("drop-overlay").style.display = "flex";
+}
+
+function goBack() {
+  document.getElementById("drop-overlay").style.display = "none";
+  document.getElementById("waitlist-wrapper").style.display = "flex";
+}
+
+form.addEventListener("submit", async function(e) {
+  e.preventDefault();
+  let errorMsg = document.getElementById("email-error");
+  if (errorMsg) errorMsg.remove();
+  submitButton.disabled = true;
+  submitButton.textContent = "Submitting...";
+  const data = new FormData(form);
+  const name = data.get("name");
+  const email = data.get("email");
+  try {
+    const sheetResponse = await fetch("https://script.google.com/macros/s/AKfycby2ON2egA4WJ_QfqLrH-j4fq0x4XMCzOEQn5wFadYxj_x66_68Xw6qJHT26deBa2TU/exec", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ name, email })
+    });
+    const sheetResult = await sheetResponse.json();
+    if(sheetResult.status === "exists"){
+      const error = document.createElement("p");
+      error.id = "email-error";
+      error.textContent = "Email already exists on the waitlist.";
+      form.querySelector("input[name='email']").after(error);
+      submitButton.disabled = false;
+      submitButton.textContent = "Submit";
+      return;
+    }
+    await fetch("https://formspree.io/f/xwpodndo", { method: "POST", headers: { Accept: "application/json" }, body: data });
+    form.style.display = "none";
+    document.getElementById("thank-you").style.display = "flex";
+  } catch(error) {
+    alert("There was a problem. Please try again later.");
+    console.error(error);
+    submitButton.disabled = false;
+    submitButton.textContent = "Submit";
+  }
+});
+</script>
+
+</body>
+</html>
+
+
+
+
+
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
